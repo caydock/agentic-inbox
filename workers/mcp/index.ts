@@ -294,8 +294,12 @@ export class EmailMCP extends McpAgent<Env> {
 			},
 		);
 
+		// Local safety policy: external MCP clients may draft but cannot
+		// permanently delete or send. Human-reviewed sending remains in the UI.
+		const dangerousMcpToolsEnabled = false;
+
 		// ── delete_email ───────────────────────────────────────────
-		this.server.tool(
+		if (dangerousMcpToolsEnabled) this.server.tool(
 			"delete_email",
 			"Permanently delete an email by ID.",
 			{
@@ -311,7 +315,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── send_reply ─────────────────────────────────────────────
-		this.server.tool(
+		if (dangerousMcpToolsEnabled) this.server.tool(
 			"send_reply",
 			"Send a reply to an email. Only call after drafting and getting confirmation.",
 			{
@@ -353,7 +357,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── send_email ─────────────────────────────────────────────
-		this.server.tool(
+		if (dangerousMcpToolsEnabled) this.server.tool(
 			"send_email",
 			"Send a new email (not a reply). Only call after getting confirmation.",
 			{

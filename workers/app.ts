@@ -9,6 +9,7 @@ import { createRequestHandler } from "react-router";
 import { app as apiApp, receiveEmail } from "./index";
 import { EmailMCP } from "./mcp";
 import type { Env } from "./types";
+import { AI_ENABLED } from "../shared/features";
 
 export { MailboxDO } from "./durableObject";
 export { EmailAgent } from "./agent";
@@ -95,6 +96,9 @@ app.route("/", apiApp);
 
 // Agent WebSocket routing - must be before React Router catch-all
 app.all("/agents/*", async (c) => {
+	if (!AI_ENABLED || !c.env.AI) {
+		return c.text("Built-in AI is disabled", 403);
+	}
 	const response = await routeAgentRequest(c.req.raw, c.env);
 	if (response) return response;
 	return c.text("Agent not found", 404);
@@ -111,12 +115,19 @@ app.all("*", (c) => {
 export default {
 	fetch: app.fetch,
 	async email(
-		event: { raw: ReadableStream; rawSize: number },
+		event: ForwardableEmailMessage,
 		env: Env,
 		ctx: ExecutionContext,
 	) {
 		try {
-			await receiveEmail(event, env, ctx);
+			// Preserve the existing Hotmail copy independently of inbox storage.
+			// Await both: neither operation should silently hide a delivery error.
+			const results = await Promise.allSettled([
+				receiveEmail(event, env, ctx),
+				env.FORWARD_TO ? event.forward(env.FORWARD_TO) : Promise.resolve(),
+			]);
+			const failed = results.find((result) => result.status === "rejected");
+			if (failed?.status === "rejected") throw failed.reason;
 		} catch (e) {
 			console.error("Failed to process incoming email:", (e as Error).message, (e as Error).stack);
 			// Re-throw so Cloudflare's email routing can retry delivery or bounce the message.

@@ -1,6 +1,12 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "agentic-inbox",
+	"account_id": "2620afb4051ecab06e8dbcdb7b620aa9",
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [
+		{ "pattern": "inbox.caydock.com", "custom_domain": true }
+	],
 	"compatibility_date": "2025-11-28",
 	"main": "./workers/app.ts",
 	"observability": {
@@ -13,8 +19,11 @@
 		// Production deploys must also define POLICY_AUD and TEAM_DOMAIN.
 		// TEAM_DOMAIN may be the base Access URL or the full /cdn-cgi/access/certs URL.
 		// The worker now fails closed outside local development if Access is not configured.
-		"DOMAINS": "example.com",
-		"EMAIL_ADDRESSES": []
+		"DOMAINS": "w3cay.com,flowcay.com,caydock.com,worthcay.com",
+		"FORWARD_TO": "cay.dev@hotmail.com",
+		"EMAIL_ADDRESSES": ["contact@w3cay.com", "contact@flowcay.com", "contact@caydock.com", "contact@worthcay.com", "cover@caydock.com", "dev@caydock.com", "md@caydock.com"],
+		"POLICY_AUD": "ccc9733c95150f92b5e29b87d4778dc85bf1c463bc43c759ec349165e439bf34",
+		"TEAM_DOMAIN": "https://brightchen1993.cloudflareaccess.com"
 	},
 	"send_email": [
 		{
@@ -29,9 +38,6 @@
 			"preview_bucket_name": "agentic-inbox"
 		}
 	],
-	"ai": {
-		"binding": "AI"
-	},
 	"durable_objects": {
 		"bindings": [
 			{

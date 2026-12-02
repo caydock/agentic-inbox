@@ -10,6 +10,7 @@
  */
 
 import { escapeHtml, stripHtmlToText, textToHtml } from "./email-helpers";
+import { AI_ENABLED } from "../../shared/features";
 
 // ── Prompt Injection Scanner ───────────────────────────────────────
 
@@ -21,7 +22,8 @@ Return ONLY "NO" if it is a normal email (even if angry, confused, or containing
 
 Respond with exactly one word: YES or NO.`;
 
-export async function isPromptInjection(ai: Ai, bodyHtml: string | null | undefined): Promise<boolean> {
+export async function isPromptInjection(ai: Ai | undefined, bodyHtml: string | null | undefined): Promise<boolean> {
+	if (!AI_ENABLED || !ai) return true;
 	if (!bodyHtml) return false;
 	
 	const plainText = stripHtmlToText(bodyHtml).trim();
@@ -119,7 +121,8 @@ function splitQuotedBlock(html: string): { reply: string; quoted: string } {
  * Verify and clean a draft email body using AI.
  * Falls back to returning the original body if the AI call fails.
  */
-export async function verifyDraft(ai: Ai, body: string): Promise<string> {
+export async function verifyDraft(ai: Ai | undefined, body: string): Promise<string> {
+	if (!AI_ENABLED || !ai) return body;
 	if (!body || !body.trim()) return body;
 
 	// Separate the quoted reply block so the AI only reviews the user's text
