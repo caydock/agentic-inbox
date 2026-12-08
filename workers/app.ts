@@ -119,20 +119,29 @@ export default {
 		env: Env,
 		ctx: ExecutionContext,
 	) {
-		try {
-			// Preserve the existing Hotmail copy independently of inbox storage.
-			// Await both: neither operation should silently hide a delivery error.
-			const results = await Promise.allSettled([
-				receiveEmail(event, env, ctx),
-				env.FORWARD_TO ? event.forward(env.FORWARD_TO) : Promise.resolve(),
-			]);
-			const failed = results.find((result) => result.status === "rejected");
-			if (failed?.status === "rejected") throw failed.reason;
-		} catch (e) {
-			console.error("Failed to process incoming email:", (e as Error).message, (e as Error).stack);
-			// Re-throw so Cloudflare's email routing can retry delivery or bounce the message.
-			// Swallowing the error would silently drop the email.
-			throw e;
+		// Preserve the existing Hotmail copy independently of inbox storage.
+		// 转发是「副本」：Outlook/Hotmail 会对 DMARC 不通过的转发直接 550 拒收，
+		// 这类失败不该让整封邮件失败并触发 Cloudflare 反复重试。
+		const [stored, forwarded] = await Promise.allSettled([
+			receiveEmail(event, env, ctx),
+			env.FORWARD_TO ? event.forward(env.FORWARD_TO) : Promise.resolve(),
+		]);
+
+		if (forwarded.status === "rejected") {
+			console.error(
+				"Forward copy failed (non-fatal):",
+				(forwarded.reason as Error)?.message,
+			);
+		}
+
+		if (stored.status === "rejected") {
+			console.error(
+				"Failed to store incoming email:",
+				(stored.reason as Error)?.message,
+				(stored.reason as Error)?.stack,
+			);
+			// Re-throw so Cloudflare's email routing can retry delivery or bounce.
+			throw stored.reason;
 		}
 	},
 };
