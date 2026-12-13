@@ -7,7 +7,7 @@ Read README.md and DEPLOYMENT.md before changing this upstream fork.
 - Never bypass Access or enable public workers.dev/preview URLs for debugging.
 - Active mailboxes: `contact@w3cay.com`, `contact@flowcay.com`,
   `contact@caydock.com`, `contact@worthcay.com`, `cover@caydock.com`,
-  `dev@caydock.com`, `md@caydock.com`.
+  `dev@caydock.com`, `md@caydock.com`, `dino@caydock.com`.
 - Inbound mail is stored here and also forwarded to the verified Hotmail destination
   via `FORWARD_TO`. Preserve that backup unless the user explicitly requests otherwise.
 - MCP must not register `send_email`, `send_reply`, or `delete_email`. Reading,

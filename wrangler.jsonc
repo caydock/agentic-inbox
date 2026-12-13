@@ -21,7 +21,7 @@
 		// The worker now fails closed outside local development if Access is not configured.
 		"DOMAINS": "w3cay.com,flowcay.com,caydock.com,worthcay.com",
 		"FORWARD_TO": "cay.dev@hotmail.com",
-		"EMAIL_ADDRESSES": ["contact@w3cay.com", "contact@flowcay.com", "contact@caydock.com", "contact@worthcay.com", "cover@caydock.com", "dev@caydock.com", "md@caydock.com"],
+		"EMAIL_ADDRESSES": ["contact@w3cay.com", "contact@flowcay.com", "contact@caydock.com", "contact@worthcay.com", "cover@caydock.com", "dev@caydock.com", "md@caydock.com", "dino@caydock.com"],
 		"POLICY_AUD": "ccc9733c95150f92b5e29b87d4778dc85bf1c463bc43c759ec349165e439bf34",
 		"TEAM_DOMAIN": "https://brightchen1993.cloudflareaccess.com"
 	},

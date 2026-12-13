@@ -5,14 +5,14 @@
 - URL: https://inbox.caydock.com
 - MCP: https://inbox.caydock.com/mcp
 - Worker and private R2 bucket: `agentic-inbox`
-- Latest deployment: `bac58df2-5389-4fb5-9ae5-9385790c61be`
+- Latest deployment: `39886968-eb05-4fa3-b761-c37a30f329b7`
 - Access application: `fc2f1bca-2651-4b67-9f6b-da1cf82b7f55`
 - Login: email one-time PIN, allowlisted to `cay.dev@hotmail.com`.
 - workers.dev and version preview URLs are disabled.
 
 ## Mailboxes and routing
 
-All seven mailboxes have metadata in private R2 under `mailboxes/<address>.json`.
+All eight mailboxes have metadata in private R2 under `mailboxes/<address>.json`.
 Folders initialize in each mailbox's SQLite Durable Object.
 
 | Address | Existing rule ID | Current action |
@@ -24,6 +24,7 @@ Folders initialize in each mailbox's SQLite Durable Object.
 | cover@caydock.com | f717a474aefd486fb9bdd9590ebeea45 | Worker `agentic-inbox` |
 | dev@caydock.com | 9d3e57fb120d43a3877af450a06c8463 | Worker `agentic-inbox` |
 | md@caydock.com | ed341687c2134874bb051f3e1ecdf425 | Worker `agentic-inbox` |
+| dino@caydock.com | bf301094fd1048d3849405ab32bd9991 | Worker `agentic-inbox` |
 
 The Worker stores inbound messages and calls `event.forward(FORWARD_TO)` to keep
 the existing `cay.dev@hotmail.com` copy. Both operations are awaited. Catch-all
@@ -39,7 +40,7 @@ The last two use monitor-only DMARC (`p=none`) initially, to avoid disrupting
 other existing senders. Sender DNS previews returned no errors. Root receiving
 MX records were preserved; sending setup adds records under `cf-bounce`.
 
-The seven product repositories' public contact references were changed locally
+The eight product repositories' public contact references were changed locally
 to match this table. Those product-site changes have not been deployed by this
 mailbox expansion. In particular, do not publish W3Cay's in-progress Astro
 migration as an incidental email change.
@@ -101,12 +102,12 @@ that machine-specific proxy into application code.
 ## Validation status
 
 - Typecheck and production build passed.
-- Authenticated UI and mailbox/folder APIs passed for all seven addresses;
+- Authenticated UI and mailbox/folder APIs passed for all eight addresses;
   brand display names and enabled signatures were verified.
 - The built-in agent route returned 403 with "Built-in AI is disabled".
 - MCP initialization and safe tools list passed.
 - Anonymous mailbox and MCP requests were denied.
-- All seven exact routing rules were changed and their returned state verified.
+- All eight exact routing rules were changed and their returned state verified.
 - No messages were sent during deployment (except the Access login PIN).
 - End-to-end inbound delivery, Hotmail forwarding and human UI sending still need
   a test message using addresses owned by the user. Do not claim delivered until tested.
